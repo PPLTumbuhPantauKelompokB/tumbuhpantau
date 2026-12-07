@@ -69,3 +69,56 @@
    - Pengubah **4 Kombinasi Tema Visual (`Terang / Gelap` x `Solid / Glass`)** di Landing Page, Login Page, dan Topbar Dashboard disertai engine **Interactive Liquid Glass** lembut (`frontend/src/components/InteractiveGlassEngine.jsx`) dan sorotan *hover* menu sidebar hijau zamrud transparan.
    - **Pencarian Langsung (Live Search) & Pengurutan Data (`Terbaru`, `Abjad A-Z/Z-A`, `Terlama`)** dalam 1 baris bar filter terpadu (tanpa redundansi) pada 10 halaman daftar data.
    - Estetika **Gradient PosCare (Emerald Green & Soft Teal)**, animasi transisi halaman *staggered cascade*, widget simulasi presensi anonim interaktif di Landing Page, serta skrip *rollback* tampilan (`npm run ui:restore-gradient` dan `npm run ui:restore`).
+
+---
+
+## 3. Penutupan Sprint 2 — 31 Isu, 158 Story Points (Semua 31/31 Done)
+
+Status ini disinkronkan dari Jira (Sprint 2 — Operasional & Antropometri) dan repo GitHub
+`PPLTumbuhPantauKelompokB/tumbuhpantau` branch `main`. Selain 20 tiket awal Sprint 2, 11 PBI
+fitur tambahan hasil kolaborasi anggota tim (branch `sprint2` dan `branch_fazriel`) ikut
+diikutkan, sehingga total Sprint 2 menjadi 31 isu / 158 Story Points.
+
+| Isu Jira | Tipe | Ringkasan | SP | Status |
+|---|---|---|---|---|
+| **SCRUM-24** | Story | PBI-17 – Sebagai Kader Posyandu, saya ingin mencatat pengukuran balita (berat, tinggi, posisi ukur), agar hasil pengukuran tersimpan dan dapat dinilai. | 8 | Done |
+| **SCRUM-25** | Story | PBI-18 – Sebagai Kader Posyandu, saya ingin melihat riwayat dan kurva pertumbuhan balita, agar saya dapat memantau perkembangan anak. | 8 | Done |
+| **SCRUM-26** | Story | PBI-19 – Sebagai Petugas Puskesmas, saya ingin mengoreksi pengukuran dengan alasan revisi, agar data terkoreksi tanpa menghapus riwayat. | 5 | Done |
+| **SCRUM-27** | Story | PBI-20 – Sebagai Kader Posyandu, saya ingin membatalkan draf pengukuran yang belum tervalidasi, agar draf yang salah tidak tercampur data resmi. | 3 | Done |
+| **SCRUM-28** | Story | PBI-21 – Sebagai Sistem, saya ingin menghitung z-score PB/U–TB/U berbasis referensi WHO, agar status antropometri balita terverifikasi. | 13 | Done |
+| **SCRUM-29** | Story | PBI-22 – Sebagai Petugas Puskesmas, saya ingin mencatat keputusan peninjauan hasil antropometri, agar hasil yang perlu perhatian segera tertangani. | 8 | Done |
+| **SCRUM-30** | Story | PBI-24 – Sebagai Kader Posyandu, saya ingin melihat monitoring balita yang belum diukur, agar kelengkapan data pelayanan tetap terjaga. | 5 | Done |
+| **SCRUM-31** | Story | PBI-25 – Sebagai Petugas Puskesmas, saya ingin menambahkan tugas tindak lanjut, agar balita yang perlu intervensi punya rencana penanganan. | 8 | Done |
+| **SCRUM-32** | Story | PBI-28 – Sebagai Pengguna, saya ingin melihat dashboard agregat operasional sesuai peran dan wilayah saya, agar pemantauan berjalan efektif. | 8 | Done |
+| **SCRUM-33** | Story | PBI-29 – Sebagai Petugas berwenang, saya ingin mengekspor laporan agregat ke format CSV, agar pelaporan resmi dapat dilakukan. | 8 | Done |
+| **SCRUM-35** | Task | TEST-01 – Pengujian validasi deviasi numerik z-score WHO PB/U-TB/U <= 0.01 terhadap rujukan baku WHO (NFR-04) | 5 | Done |
+| **SCRUM-36** | Task | TEST-02 – Pengujian keamanan isolasi hak akses multi-role (RBAC) dan batasan data antar organisasi (NFR-02) | 5 | Done |
+| **SCRUM-37** | Task | TEST-03 – Pengujian beban server (load testing) p95 <= 2 detik dan keandalan ekspor CSV dengan k6 (NFR-06 & NFR-13) | 5 | Done |
+| **SCRUM-42** | Story | PBI-23 – Sebagai Petugas Puskesmas, saya ingin melihat antrean peninjauan hasil antropometri, agar saya mengetahui balita mana yang perlu ditinjau lebih dulu. | 5 | Done |
+| **SCRUM-43** | Story | PBI-26 – Sebagai Petugas Puskesmas, saya ingin memperbarui progres tugas tindak lanjut, agar perkembangan penanganan balita tercatat. | 5 | Done |
+| **SCRUM-44** | Story | PBI-27 – Sebagai Petugas Puskesmas, saya ingin menutup tugas tindak lanjut, agar tugas yang sudah selesai tidak lagi dihitung aktif. | 3 | Done |
+| **SCRUM-45** | Story | PBI-30 – Sebagai Pengguna berwenang, saya ingin melihat log audit aktivitas sistem, agar setiap perubahan data dapat ditelusuri. | 5 | Done |
+| **SCRUM-46** | Story | PBI-31 – Sebagai Kader Posyandu, saya ingin melihat detail satu catatan pengukuran, agar saya dapat memverifikasi isi catatan sebelum dilaporkan. | 3 | Done |
+| **SCRUM-47** | Story | PBI-32 – Sebagai Kader Posyandu, saya ingin mengaktifkan kembali profil balita yang nonaktif, agar balita yang kembali ke Posyandu dapat dilayani lagi. | 2 | Done |
+| **SCRUM-48** | Story | PBI-33 – Sebagai Kader Posyandu, saya ingin mengubah status kehadiran balita pada sesi, agar kesalahan pencatatan kehadiran dapat diperbaiki. | 3 | Done |
+| **SCRUM-49** | Story | PBI-34 – Sebagai Administrator, saya ingin melihat hierarki dan daftar unit organisasi, agar struktur jaringan layanan dapat dipantau. | 3 | Done |
+| **SCRUM-50** | Story | PBI-35 – Sebagai Administrator, saya ingin menambahkan unit organisasi baru, agar jaringan layanan Dinas/Puskesmas/Posyandu dapat diperluas. | 5 | Done |
+| **SCRUM-51** | Story | PBI-36 – Sebagai Administrator, saya ingin memperbarui data unit organisasi, agar perubahan nama atau status aktif unit tercatat benar. | 3 | Done |
+| **SCRUM-52** | Story | PBI-37 – Sebagai Administrator, saya ingin melihat daftar akun pengguna beserta perannya, agar tata kelola akses dapat dipantau. | 3 | Done |
+| **SCRUM-53** | Story | PBI-38 – Sebagai Administrator, saya ingin membuat akun pengguna baru, agar petugas dan kader baru dapat mengakses sistem. | 5 | Done |
+| **SCRUM-54** | Story | PBI-39 – Sebagai Administrator, saya ingin memperbarui data dan peran akun pengguna, agar hak akses tetap sesuai kebutuhan. | 3 | Done |
+| **SCRUM-55** | Story | PBI-40 – Sebagai Petugas Puskesmas, saya ingin menerima notifikasi tugas tindak lanjut dan antrean peninjauan, agar pekerjaan yang menunggu tidak terlewat. | 5 | Done |
+| **SCRUM-56** | Story | PBI-41 – Sebagai Pengguna, saya ingin memilih tema tampilan Terang/Gelap dan Solid/Glass, agar kenyamanan visual sesuai preferensi. | 5 | Done |
+| **SCRUM-57** | Story | PBI-42 – Sebagai Pengguna, saya ingin mencari dan mengurutkan data secara langsung di setiap halaman daftar, agar data ditemukan dengan cepat. | 3 | Done |
+| **SCRUM-58** | Story | PBI-43 – Sebagai Kader Posyandu, saya ingin melihat pratinjau z-score sebelum menyimpan pengukuran, agar hasil dapat diperiksa lebih dulu. | 5 | Done |
+| **SCRUM-59** | Story | PBI-44 – Sebagai Kader Posyandu, saya ingin menandai kehadiran sekaligus membuka form ukur dalam satu klik, agar alur pelayanan sesi lebih cepat. | 3 | Done |
+
+Seluruh isu di atas berstatus **Done** di Jira dan masing-masing sudah memiliki komentar bukti
+berisi endpoint terkait, hasil pengujian (`npm test` 19/19, `npm run build`, `npm run check`
+35 berkas), dan rujukan commit merge `1ea9b38` pada branch `main`.
+
+Alur integrasi: integrasi GitHub for Atlassian aktif pada organisasi
+`PPLTumbuhPantauKelompokB` (All repos, Full Access), sehingga commit/branch/pull request yang
+menyebut key isu otomatis muncul pada panel Development di Jira. Flow otomasi
+"GitHub: PR merged jadi Done" aktif di ruang PPL Kelompok B: saat pull request yang memuat key
+isu di-merge, status isu otomatis berpindah ke Done.
