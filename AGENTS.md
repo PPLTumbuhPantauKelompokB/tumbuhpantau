@@ -7,9 +7,9 @@
 
 ---
 
-## 1. Aturan Mutlak Lingkungan (100% Lokal)
+## 1. Aturan Lingkungan & Git
 - Bekerja hanya di `C:\laragon\www\tumbuhpantau-main`.
-- **DILARANG KERAS** menjalankan `git push`, menambahkan remote baru, atau mengunggah kode/database ke internet.
+- Operasi Git remote (`git remote add`, `git push`) hanya boleh dilakukan **atas instruksi eksplisit pengguna**, pada branch yang ditentukan pengguna, serta **dilarang** mengunggah file `.env`, kredensial, atau data pribadi nyata.
 - **Stack & Konvensi:**
   - Monorepo npm workspaces (`frontend` React/Vite + `backend` Express), JavaScript murni ESM (`"type": "module"`), **bukan TypeScript**.
   - Runtime lokal terverifikasi: Node `v24.22.0`, npm `12.2.1`, Laragon 6 dengan MySQL `8.4.3`.
