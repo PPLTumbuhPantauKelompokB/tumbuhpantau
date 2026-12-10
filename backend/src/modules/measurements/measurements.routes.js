@@ -1028,3 +1028,5 @@ async function handleReviseMeasurement(req, res, next) {
 
 measurementsRouter.post('/measurements/:id/revisions', ...authMeasurementRoles, verifyCsrf, handleReviseMeasurement);
 measurementsRouter.post('/measurements/:id/revise', ...authMeasurementRoles, verifyCsrf, handleReviseMeasurement);
+/ /   P B I - 2 0   ( S C R U M - 2 7 ) :   P e m b a t a l a n   d r a f   p e n g u k u r a n   &   a u d i t   l o g   M E A S U R E M E N T _ D R A F T _ D E L E T E D  
+ 
