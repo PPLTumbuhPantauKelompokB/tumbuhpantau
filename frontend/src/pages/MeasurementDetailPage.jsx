@@ -615,3 +615,5 @@ export function MeasurementDetailPage() {
     </div>
   );
 }
+/ /   P B I - 2 0   ( S C R U M - 2 7 ) :   T o m b o l   b a t a l k a n   d r a f   d i   M e a s u r e m e n t D e t a i l P a g e  
+ 
