@@ -468,6 +468,12 @@ function escapeCsvCell(val) {
   return str;
 }
 
+/**
+ * SCRUM-33 (PBI-29): Mengekspor laporan agregat bulanan berformat CSV UTF-8 (BOM)
+ * tanpa NIK/data sensitif, menerapkan penyamaran sel kecil (<5) untuk Dinas Kesehatan,
+ * serta mencatat aksi REPORT_CSV_EXPORTED ke tabel audit_logs.
+ */
+
 async function handleExportAggregateCsv(req, res, next) {
   try {
     const requestedPeriod = req.query.period ? String(req.query.period).slice(0, 7) : null;
