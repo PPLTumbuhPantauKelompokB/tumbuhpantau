@@ -71,11 +71,14 @@ export function ReportsPage() {
     }
   };
 
-  return (
+return (
     <div className="d-flex flex-column gap-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h2 className="h5 fw-bold text-dark mb-1">Laporan Agregat & Ekspor CSV</h2>
+          <div className="d-flex align-items-center gap-2 mb-1">
+            <h2 className="h5 fw-bold text-dark mb-0">Laporan Agregat & Ekspor CSV</h2>
+            <span className="tp-badge tp-badge-neutral">UTF-8 · Bebas NIK</span>
+          </div>
           <p className="small text-secondary mb-0">
             Data rekapitulasi bulanan teranonimisasi tanpa NIK/data sensitif (standar UTF-8) siap
             dibuka di aplikasi spreadsheet.
