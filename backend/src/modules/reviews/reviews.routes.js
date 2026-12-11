@@ -38,6 +38,12 @@ async function handleGetReviewsList(req, res, next) {
     const targetIds = requestedOrgId ? [requestedOrgId] : allowedPosyanduIds;
     const statusFilter = req.query.review_status || req.query.status || 'pending';
     const categoryFilter = req.query.category || '';
+    const allowedCategories = ['sangat_pendek', 'pendek', 'normal', 'tinggi'];
+    if (categoryFilter && !allowedCategories.includes(categoryFilter)) {
+      throw AppError.validationError('Filter kategori pertumbuhan tidak valid.', {
+        category: 'Pilih kategori: sangat_pendek, pendek, normal, atau tinggi.'
+      });
+    }
 
     let sql = `
       SELECT
