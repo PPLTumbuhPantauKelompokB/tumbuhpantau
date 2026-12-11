@@ -230,6 +230,7 @@ export function ChildDetailPage() {
     }
   }
 
+  // SCRUM-25 (PBI-18): Pemetaan titik pengukuran aktif balita terhadap garis standar WHO (-3SD s.d. +3SD)
   const whoChartData = {
     labels: (whoCurves || []).map((c) => `${c.month}`),
     datasets: [
@@ -1157,5 +1158,6 @@ export function ChildDetailPage() {
     </div>
   );
 }
-/ /   P B I - 0 4   ( S C R U M - 1 4 ) :   F o r m   e d i t   i d e n t i t a s   b a l i t a   d i   C h i l d D e t a i l P a g e  
+/ /   P B I - 0 4   ( S C R U M - 1 4 ) :   F o r m   e d i t   i d e n t i t a s   b a l i t a   d i   C h i l d D e t a i l P a g e 
+ 
  
