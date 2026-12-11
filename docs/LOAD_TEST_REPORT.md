@@ -51,3 +51,16 @@ Selama 100 unduhan CSV konkuren oleh 20 Virtual Users:
 - **Korupsi Baris (`csvErrors`):** `0` (seluruh respons memiliki header `periode,kode_organisasi,nama_organisasi,puskesmas,balita_aktif,hadir_sesi,terukur_valid,sangat_pendek,pendek,normal,tinggi,perlu_ukur_ulang,disamarkan` dan baris data lengkap).
 - **Perlindungan Data Sensitif:** `0` kebocoran NIK, nomor telepon wali, atau nama individu balita pada hasil ekspor agregat.
 - **Pencatatan Audit:** Setiap ekspor laporan mencatat entri `REPORT_CSV_EXPORTED` secara atomik pada tabel `audit_logs`.
+
+---
+
+## 5. Hasil Verifikasi Aktual Grafana k6 CLI v2.4.0 (20 VUs · 40 Detik)
+Pengujian langsung dengan `k6 run scripts/k6/sprint2-load-test.js` (`ramping-vus` 5 -> 20 VUs, 3 tahap):
+- **Total Iterasi / Request:** `1.040` iterasi (`3.125` HTTP request · `72,60 req/detik`)
+- **Tingkat Kegagalan (`http_req_failed`):** `0,00%` (`0` dari `3.125` request) — **LULUS**
+- **Check Validasi:** `6.245 / 6.245` (`100,00%` lulus, termasuk validasi header CSV tanpa NIK)
+- **Waktu Respons Persentil ke-95 (`p95`):**
+  - `POST /api/v1/measurements/preview`: **`38,53 ms`** (target `≤ 2.000 ms`) — **LULUS**
+  - `GET /api/v1/dashboard/stats`: **`115,14 ms`** (target `≤ 2.000 ms`) — **LULUS**
+  - `GET /api/v1/reports/export-csv`: **`110,06 ms`** (target `≤ 2.000 ms`) — **LULUS**
+  - **Agregat Keseluruhan (`http_req_duration`):** **`107,61 ms`** (avg `50,88 ms`, median `43,84 ms`) — **LULUS**
