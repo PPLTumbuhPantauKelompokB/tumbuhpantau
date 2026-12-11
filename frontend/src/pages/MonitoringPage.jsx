@@ -89,7 +89,12 @@ export function MonitoringPage() {
     <div className="d-flex flex-column gap-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h2 className="h5 fw-bold text-dark mb-1">Monitoring Balita Belum Diukur & Draf</h2>
+          <div className="d-flex align-items-center gap-2 mb-1">
+          <h2  className="h5 fw-bold text-dark mb-0">Monitoring Balita Belum Diukur & Draf</h2>
+          {!loading && data?.summary && (
+            <span className="tp-badge tp-badge-neutral">{data.summary.coverage_percent}% terukur</span>
+          )}
+          </div>
           <p className="small text-secondary mb-0">
             Pantau balita yang pengukurannya masih berstatus draf atau belum hadir/diukur pada sesi
             kegiatan Posyandu.

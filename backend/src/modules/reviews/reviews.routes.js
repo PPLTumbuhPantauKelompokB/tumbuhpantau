@@ -404,6 +404,10 @@ reviewsRouter.patch(
   handleRecordReviewDecision
 );
 
+/**
+ * SCRUM-30 (PBI-24): Menghitung kelengkapan pengukuran per sesi/periode Posyandu,
+ * mengelompokkan balita berstatus draf vs belum diukur, serta memicu low_coverage_warning jika < 80%.
+ */
 async function buildMonitoringResponse(user, { sessionId = null, requestedOrgId = null, periodQuery = null }) {
   const allowedPosyanduIds = await AccessPolicy.resolveAllowedPosyanduIds(user);
   if (allowedPosyanduIds.length === 0) {
