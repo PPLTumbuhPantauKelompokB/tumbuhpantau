@@ -462,21 +462,25 @@ export function ReviewsPage() {
                         </div>
                       </button>
                     </div>
-
-                    <div className="mb-3">
-                      <label htmlFor="rev-note" className="form-label small fw-semibold">
-                        Catatan Petugas Puskesmas
-                      </label>
-                      <textarea
-                        id="rev-note"
-                        rows={2}
-                        className="form-control form-control-sm rounded-3"
-                        placeholder="Tuliskan catatan verifikasi atau instruksi ukur ulang..."
-                        value={reviewNote}
-                        onChange={(e) => setReviewNote(e.target.value)}
-                        required={decision === 'flagged_for_remeasurement'}
-                      />
-                    </div>
+                
+                 <div className="mb-3">
+                    <label htmlFor="rev-note" className="form-label small fw-semibold">
+                      Catatan Petugas Puskesmas
+                      {decision === 'flagged_for_remeasurement' && (
+                        <span className="text-danger ms-1">* (wajib minimal 4 karakter)</span>
+                      )}
+                    </label>
+                    <textarea
+                      id="rev-note"
+                      rows={2}
+                      className="form-control form-control-sm rounded-3"
+                      placeholder="Tuliskan catatan verifikasi atau instruksi ukur ulang..."
+                      value={reviewNote}
+                      onChange={(e) => setReviewNote(e.target.value)}
+                      minLength={decision === 'flagged_for_remeasurement' ? 4 : undefined}
+                      required={decision === 'flagged_for_remeasurement'}
+                    />
+                  </div>
 
                     {decision === 'confirmed' && (
                       <div
