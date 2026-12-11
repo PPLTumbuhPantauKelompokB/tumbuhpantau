@@ -175,7 +175,10 @@ export function ReviewsPage() {
 
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h2 className="h5 fw-bold text-dark mb-1">Antrean Peninjauan Hasil Antropometri</h2>
+         <div className="d-flex align-items-center gap-2 mb-1">
+    <h2 className="h5 fw-bold text-dark mb-0">Antrean Peninjauan Hasil Antropometri</h2>
+    {!loading && <span className="tp-badge tp-badge-neutral">{items.length} kasus</span>}
+  </div>
           <p className="small text-secondary mb-0">
             {isPetugas
               ? 'Verifikasi hasil ukur kategori pendek, sangat pendek, tinggi, atau ekstrem di wilayah Puskesmas Anda.'
