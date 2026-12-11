@@ -94,6 +94,8 @@ export function DashboardPage() {
 
   const unitLabels = chart1CategoryDistribution.byUnit.map((u) => u.name);
 
+  // SCRUM-32 (PBI-28): Dataset visualisasi distribusi status pertumbuhan WHO per peran & wilayah
+  
   const doughnutData = {
     labels: ['Sangat Pendek', 'Pendek', 'Normal', 'Tinggi'],
     datasets: [
