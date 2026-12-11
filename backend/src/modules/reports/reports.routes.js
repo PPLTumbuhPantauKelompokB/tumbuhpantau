@@ -289,6 +289,11 @@ async function buildAggregateData(user, requestedPeriod, requestedPosyanduId = n
   return { period, rawUnits, maskedUnits, stuntingTrend, totals };
 }
 
+/**
+ * SCRUM-32 (PBI-28): Menghitung KPI operasional, 3 grafik distribusi/kelengkapan/peninjauan,
+ * serta tren prevalensi stunting sesuai peran dan cakupan wilayah (multi-tenant).
+ */
+
 async function handleGetDashboardStats(req, res, next) {
   try {
     const user = req.user;
