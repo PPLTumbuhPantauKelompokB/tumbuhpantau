@@ -209,6 +209,11 @@ function normalizeFollowUpType(inputType) {
   return 'clinical_review';
 }
 
+/**
+ * SCRUM-29 (PBI-22): Mencatat keputusan peninjauan antropometri oleh Petugas Puskesmas
+ * secara atomik (update growth_assessments, pembuatan follow_ups otomatis bila diperlukan,
+ * dan pencatatan REVIEW_DECISION_RECORDED pada audit_logs).
+ */
 async function handleRecordReviewDecision(req, res, next) {
   try {
     const assessmentId = Number(req.params.assessmentId || req.params.id);
