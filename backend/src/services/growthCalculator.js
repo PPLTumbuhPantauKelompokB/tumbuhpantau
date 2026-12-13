@@ -35,16 +35,26 @@ function toUtcDateOnly(input) {
   return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
+/**
+ * SCRUM-28 (PBI-21): Menghitung usia anak dalam hari kalender UTC dari tanggal lahir hingga tanggal ukur.
+ */
 export function calculateAgeDays(birthDate, measuredAt) {
   const birthMs = toUtcDateOnly(birthDate);
   const measuredMs = toUtcDateOnly(measuredAt);
   return Math.round((measuredMs - birthMs) / 86400000);
 }
 
+/**
+ * SCRUM-28 (PBI-21): Menentukan posisi ukur standar WHO (recumbent < 731 hari / 24 bln, standing >= 731 hari).
+ */
 export function getRecommendedPosition(ageDays) {
   return ageDays < 731 ? 'recumbent' : 'standing';
 }
 
+/**
+ * SCRUM-28 (PBI-21): Menghitung koreksi konversi posisi +-0,7 cm sesuai Permenkes No. 2 Tahun 2020
+ * saat posisi ukur tidak sesuai standar usia (standing < 24 bln: +0.7; recumbent >= 24 bln: -0.7).
+ */
 export function getPositionAdjustmentCm(ageDays, position) {
   if (position !== 'recumbent' && position !== 'standing') {
     throw new AppError('Posisi ukur harus recumbent atau standing.', 400, 'VALIDATION_ERROR');
@@ -55,6 +65,9 @@ export function getPositionAdjustmentCm(ageDays, position) {
   return position === 'recumbent' ? -0.7 : 0.0;
 }
 
+/**
+ * SCRUM-28 (PBI-21): Mengambil parameter rujukan LMS (L, M, S) harian WHO PB/U-TB/U untuk jenis kelamin L/P.
+ */
 export function getLmsForAge(sex, ageDays) {
   const table = sex === 'L' ? boysTable : sex === 'P' ? girlsTable : null;
   if (!table) {
@@ -71,6 +84,10 @@ export function getLmsForAge(sex, ageDays) {
   return lms;
 }
 
+/**
+ * SCRUM-28 (PBI-21): Mengevaluasi Z-Score PB/U-TB/U metode LMS WHO, kategori Permenkes No. 2/2020,
+ * serta pemeriksaan plausibilitas kualitas data (|Z| > 6).
+ */
 export function evaluateGrowth({ birthDate, measuredAt, sex, lengthHeightCm, position }) {
   const ageDays = calculateAgeDays(birthDate, measuredAt);
 
@@ -153,13 +170,19 @@ export function evaluateGrowth({ birthDate, measuredAt, sex, lengthHeightCm, pos
   };
 }
 
+/**
+ * SCRUM-28 (PBI-21): Menghasilkan kurva referensi WHO PB/U-TB/U (-3 SD s.d. +3 SD) untuk usia 0-60 bulan.
+ */
 export function getWhoReferenceCurves(sex = 'L') {
   const table = sex === 'P' ? girlsTable : boysTable;
   const points = [];
   for (let month = 0; month <= 60; month++) {
     const day = month === 24 ? 731 : Math.min(1826, Math.round(month * 30.4375));
     const { L, M, S } = table.days[String(day)];
-    const valueAtZ = (z) => Number((M * Math.pow(1 + L * S * z, 1 / L)).toFixed(2));
+    const valueAtZ = (z) => {
+      const val = L !== 0 ? M * Math.pow(1 + L * S * z, 1 / L) : M * Math.exp(S * z);
+      return Number(val.toFixed(2));
+    };
     points.push({
       month,
       ageDays: day,
