@@ -5,6 +5,7 @@ import {
   evaluateGrowth,
   getLmsForAge,
   getPositionAdjustmentCm,
+  getRecommendedPosition,
   getWhoReferenceCurves,
   CLINICAL_DISCLAIMER
 } from '../src/services/growthCalculator.js';
@@ -132,7 +133,7 @@ test('TEST-01c: klasifikasi kategori Permenkes No. 2/2020 dan pemeriksaan plausi
   assert.match(extremeFlagged.reviewReason, /\|Z\| > 6/);
 });
 
-test('TEST-01d (SCRUM-35): validasi >= 60 kombinasi Z-Score WHO (0-59 bln, L/P, posisi) dengan deviasi <= 0.01', () => {
+test('TEST-01d (SCRUM-35): validasi >= 240 kombinasi Z-Score WHO (0-59 bln, L/P, posisi) dengan deviasi <= 0.01', () => {
   const sampleAgesDays = [
     0, 15, 30, 61, 91, 122, 183, 274, 365, 456,
     548, 639, 730, 731, 821, 913, 1095, 1278, 1461, 1826
@@ -147,7 +148,7 @@ test('TEST-01d (SCRUM-35): validasi >= 60 kombinasi Z-Score WHO (0-59 bln, L/P, 
       const ref = getLmsForAge(sex, ageDays);
       assert.ok(ref, `Referensi WHO wajib tersedia untuk sex=${sex} ageDays=${ageDays}`);
 
-      for (const idx of [0, 1, 3, 5]) {
+      for (let idx = 0; idx < targetZValues.length; idx++) {
         const targetZ = targetZValues[idx];
         const useNonStandardPosition = (ageDays + idx) % 2 === 1;
         const position =
@@ -179,14 +180,19 @@ test('TEST-01d (SCRUM-35): validasi >= 60 kombinasi Z-Score WHO (0-59 bln, L/P, 
           diff <= 0.01,
           `Deviasi Z-Score melebihi 0.01 pada ageDays=${ageDays}, sex=${sex}, pos=${position}: actual=${evaluated.zScore}, expected=${expectedZ}, diff=${diff}`
         );
+        assert.ok(
+          Math.abs(evaluated.rawZScore - expectedZ) <= 0.0001,
+          `Deviasi rawZScore melebihi 0.0001 pada ageDays=${ageDays}, sex=${sex}, pos=${position}`
+        );
         testedCombinations += 1;
       }
     }
   }
 
-  assert.ok(
-    testedCombinations >= 50,
-    `Jumlah kombinasi uji harus >= 50 (teruji: ${testedCombinations})`
+  assert.equal(
+    testedCombinations,
+    240,
+    `Jumlah kombinasi uji WHO harus tepat 240 (teruji: ${testedCombinations})`
   );
 });
 
@@ -196,4 +202,60 @@ test('TEST-01e: kurva referensi WHO menghasilkan 61 titik bulan (0..60)', () => 
   assert.equal(boysCurves.length, 61);
   assert.equal(girlsCurves.length, 61);
   assert.ok(boysCurves[0].sdNeg3 < boysCurves[0].sd0 && boysCurves[0].sd0 < boysCurves[0].sdPos3);
+});
+
+test('TEST-01f (SCRUM-35): batas ambang kategori Permenkes 2/2020, transisi 24 bulan, dan validasi input', () => {
+  assert.equal(getRecommendedPosition(730), 'recumbent');
+  assert.equal(getRecommendedPosition(731), 'standing');
+
+  const exactAtNeg3 = getLmsForAge('L', 365);
+  const heightAtNeg2 = Number((exactAtNeg3.M * (1 + exactAtNeg3.L * exactAtNeg3.S * -2.0)).toFixed(1));
+  const atNeg2Eval = evaluateGrowth({
+    birthDate: '2025-11-11',
+    measuredAt: '2026-11-11',
+    sex: 'L',
+    lengthHeightCm: heightAtNeg2,
+    position: 'recumbent'
+  });
+  assert.equal(atNeg2Eval.qualityStatus, 'valid');
+  assert.ok(['pendek', 'normal'].includes(atNeg2Eval.category));
+
+  const extremeHigh = evaluateGrowth({
+    birthDate: '2025-11-11',
+    measuredAt: '2026-11-11',
+    sex: 'P',
+    lengthHeightCm: 110.0,
+    position: 'recumbent'
+  });
+  assert.equal(extremeHigh.qualityStatus, 'flagged_plausibility');
+  assert.equal(extremeHigh.reviewStatus, 'pending');
+
+  assert.throws(
+    () =>
+      evaluateGrowth({
+        birthDate: '2025-11-11',
+        measuredAt: '2026-11-11',
+        sex: 'L',
+        lengthHeightCm: 20.0,
+        position: 'recumbent'
+      }),
+    (err) => err.statusCode === 400 && err.code === 'VALIDATION_ERROR'
+  );
+
+  assert.throws(
+    () =>
+      evaluateGrowth({
+        birthDate: '2025-11-11',
+        measuredAt: '2026-11-11',
+        sex: 'X',
+        lengthHeightCm: 75.0,
+        position: 'recumbent'
+      }),
+    (err) => err.statusCode === 400 && err.code === 'VALIDATION_ERROR'
+  );
+
+  assert.throws(
+    () => getPositionAdjustmentCm(365, 'sitting'),
+    (err) => err.statusCode === 400 && err.code === 'VALIDATION_ERROR'
+  );
 });
