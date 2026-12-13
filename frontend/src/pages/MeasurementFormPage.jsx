@@ -11,6 +11,10 @@ import {
   getAvatarToneClass
 } from '../utils/formatters.js';
 
+/**
+ * SCRUM-24 (PBI-17): Halaman pencatatan pengukuran balita (mode Simpan Draf & Kirim Pengukuran
+ * atomik dengan pratinjau Z-Score WHO real-time dan perlindungan duplikasi request_token).
+ */
 export function MeasurementFormPage() {
   const { attendanceId } = useParams();
 
@@ -112,6 +116,17 @@ export function MeasurementFormPage() {
   }, [contextData, lengthHeightCm, position, measuredDate, handleCalculatePreview]);
 
   const handleSaveDraft = async () => {
+    const parsedWeight = weightKg !== '' ? Number(weightKg) : null;
+    const parsedHeight = lengthHeightCm !== '' ? Number(lengthHeightCm) : null;
+    if (parsedWeight !== null && (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 60)) {
+      setFeedback({ type: 'danger', text: 'Berat badan draf harus berada di antara 0,1 - 60,0 kg.' });
+      return;
+    }
+    if (parsedHeight !== null && (!Number.isFinite(parsedHeight) || parsedHeight <= 0 || parsedHeight > 160)) {
+      setFeedback({ type: 'danger', text: 'Panjang/tinggi badan draf harus berada di antara 0,1 - 160,0 cm.' });
+      return;
+    }
+
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -120,8 +135,8 @@ export function MeasurementFormPage() {
         body: {
           attendance_id: Number(attendanceId),
           measured_at: measuredDate ? `${measuredDate} 09:00:00` : undefined,
-          weight_kg: weightKg !== '' ? Number(weightKg) : null,
-          length_height_cm: lengthHeightCm !== '' ? Number(lengthHeightCm) : null,
+          weight_kg: parsedWeight,
+          length_height_cm: parsedHeight,
           position
         }
       });
@@ -164,6 +179,21 @@ export function MeasurementFormPage() {
 
   const handleSubmitFinal = async (e) => {
     e.preventDefault();
+    const parsedWeight = Number(weightKg);
+    const parsedHeight = Number(lengthHeightCm);
+    if (!measuredDate) {
+      setFeedback({ type: 'danger', text: 'Tanggal pengukuran wajib diisi.' });
+      return;
+    }
+    if (!Number.isFinite(parsedWeight) || parsedWeight < 1.0 || parsedWeight > 50.0) {
+      setFeedback({ type: 'danger', text: 'Berat badan wajib diisi dalam rentang 1,0 - 50,0 kg.' });
+      return;
+    }
+    if (!Number.isFinite(parsedHeight) || parsedHeight < 25.0 || parsedHeight > 150.0) {
+      setFeedback({ type: 'danger', text: 'Panjang/tinggi badan wajib diisi dalam rentang 25,0 - 150,0 cm.' });
+      return;
+    }
+
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -172,8 +202,8 @@ export function MeasurementFormPage() {
         body: {
           attendance_id: Number(attendanceId),
           measured_at: measuredDate ? `${measuredDate} 09:00:00` : undefined,
-          weight_kg: Number(weightKg),
-          length_height_cm: Number(lengthHeightCm),
+          weight_kg: parsedWeight,
+          length_height_cm: parsedHeight,
           position,
           request_token: requestToken
         }
@@ -549,5 +579,4 @@ export function MeasurementFormPage() {
     </div>
   );
 }
-/ /   P B I - 2 0   ( S C R U M - 2 7 ) :   T o m b o l   b a t a l k a n   d r a f   d i   M e a s u r e m e n t F o r m P a g e  
- 
+// PBI-20 (SCRUM-27): Tombol batalkan draf di MeasurementFormPage

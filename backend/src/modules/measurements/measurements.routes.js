@@ -340,6 +340,10 @@ const draftSchema = z.object({
   request_token: z.string().trim().min(6).max(64).optional()
 });
 
+/**
+ * SCRUM-24 (PBI-17): Menyimpan atau memperbarui draf pengukuran balita yang belum lengkap
+ * tanpa memicu kalkulasi Z-Score WHO resmi maupun entri growth_assessments.
+ */
 async function handleSaveDraft(req, res, next) {
   try {
     const attendanceIdRaw = req.params.attendanceId ?? req.body?.attendance_id;
@@ -567,6 +571,10 @@ const submitSchema = z.object({
   request_token: z.string().trim().min(6).max(64).optional()
 });
 
+/**
+ * SCRUM-24 (PBI-17): Mengirim pengukuran balita secara atomik dalam satu transaksi
+ * (measurements + kalkulasi WHO growth_assessments + audit_logs) dengan idempotensi request_token.
+ */
 async function handleSubmitMeasurement(req, res, next) {
   try {
     const attendanceIdRaw = req.params.attendanceId ?? req.body?.attendance_id;
@@ -609,6 +617,12 @@ async function handleSubmitMeasurement(req, res, next) {
       if (tokenRows.length > 0 && tokenRows[0].status === 'submitted') {
         await AccessPolicy.assertPosyanduAccess(req.user, tokenRows[0].organization_id, conn);
         const existing = tokenRows[0];
+        if (Number(existing.attendance_id) !== payload.attendance_id) {
+          throw AppError.conflict(
+            'request_token sudah digunakan untuk catatan kehadiran lain.',
+            'REQUEST_TOKEN_MISMATCH'
+          );
+        }
         return {
           idempotentReplay: true,
           measurement: {
@@ -1028,5 +1042,4 @@ async function handleReviseMeasurement(req, res, next) {
 
 measurementsRouter.post('/measurements/:id/revisions', ...authMeasurementRoles, verifyCsrf, handleReviseMeasurement);
 measurementsRouter.post('/measurements/:id/revise', ...authMeasurementRoles, verifyCsrf, handleReviseMeasurement);
-/ /   P B I - 2 0   ( S C R U M - 2 7 ) :   P e m b a t a l a n   d r a f   p e n g u k u r a n   &   a u d i t   l o g   M E A S U R E M E N T _ D R A F T _ D E L E T E D  
- 
+// PBI-20 (SCRUM-27): Pembatalan draf pengukuran & audit log MEASUREMENT_DRAFT_DELETED
