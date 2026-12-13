@@ -24,44 +24,48 @@ export const options = {
 };
 
 const BASE_URL = __ENV.BASE_URL || 'http://127.0.0.1:3001';
+const SESSION_POOL_SIZE = Number(__ENV.SESSION_POOL_SIZE || 5);
 
 export function setup() {
-  const loginRes = http.post(
-    `${BASE_URL}/api/v1/auth/login`,
-    JSON.stringify({
-      username: __ENV.LOAD_USERNAME || 'petugas.melati',
-      password: __ENV.LOAD_PASSWORD || '123456'
-    }),
-    {
-      headers: { 'Content-Type': 'application/json' }
+  const sessions = [];
+  const username = __ENV.LOAD_USERNAME || 'petugas.melati';
+  const password = __ENV.LOAD_PASSWORD || '123456';
+
+  for (let i = 0; i < SESSION_POOL_SIZE; i += 1) {
+    const jar = new http.CookieJar();
+    const loginRes = http.post(
+      `${BASE_URL}/api/v1/auth/login`,
+      JSON.stringify({ username, password }),
+      {
+        headers: { 'Content-Type': 'application/json' },
+        jar,
+        tags: { scenario_step: 'auth_setup' }
+      }
+    );
+
+    const ok = check(loginRes, {
+      'setup login status 200': (r) => r.status === 200
+    });
+
+    const sidCookie = loginRes.cookies?.['tumbuhpantau.sid']?.[0]?.value || '';
+    const body = ok ? loginRes.json() : null;
+    const csrfToken = body?.data?.csrfToken || '';
+
+    if (!ok || !sidCookie || !csrfToken) {
+      throw new Error(
+        `Setup login #${i + 1} gagal (status=${loginRes.status}, body=${loginRes.body})`
+      );
     }
-  );
 
-  check(loginRes, {
-    'setup login status 200': (r) => r.status === 200
-  });
+    sessions.push({ sidCookie, csrfToken });
+  }
 
-  const body = loginRes.json();
-  return {
-    csrfToken: body?.data?.csrfToken || ''
-  };
+  return { sessions };
 }
 
 export default function (authData) {
-  const loginRes = http.post(
-    `${BASE_URL}/api/v1/auth/login`,
-    JSON.stringify({
-      username: __ENV.LOAD_USERNAME || 'petugas.melati',
-      password: __ENV.LOAD_PASSWORD || '123456'
-    }),
-    {
-      headers: { 'Content-Type': 'application/json' },
-      tags: { scenario_step: 'auth_login' }
-    }
-  );
-
-  const loginBody = loginRes.json();
-  const csrfToken = loginBody?.data?.csrfToken || authData.csrfToken;
+  const session = authData.sessions[(__VU - 1) % authData.sessions.length];
+  const cookieHeader = `tumbuhpantau.sid=${session.sidCookie}`;
 
   const previewRes = http.post(
     `${BASE_URL}/api/v1/measurements/preview`,
@@ -76,7 +80,8 @@ export default function (authData) {
     {
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-Token': csrfToken
+        Cookie: cookieHeader,
+        'X-CSRF-Token': session.csrfToken
       },
       tags: { scenario_step: 'measurement_preview' }
     }
@@ -88,6 +93,7 @@ export default function (authData) {
   });
 
   const dashboardRes = http.get(`${BASE_URL}/api/v1/dashboard/stats?period=2026-11`, {
+    headers: { Cookie: cookieHeader },
     tags: { scenario_step: 'dashboard_stats' }
   });
 
@@ -97,13 +103,16 @@ export default function (authData) {
   });
 
   const csvRes = http.get(`${BASE_URL}/api/v1/reports/export-csv?period=2026-11`, {
+    headers: { Cookie: cookieHeader },
     tags: { scenario_step: 'csv_export' }
   });
 
   check(csvRes, {
     'ekspor CSV status 200': (r) => r.status === 200,
     'ekspor CSV memiliki header valid tanpa NIK': (r) =>
-      r.body && r.body.includes('periode,kode_organisasi,nama_organisasi') && !r.body.includes('nik')
+      r.body &&
+      r.body.includes('periode,kode_organisasi,nama_organisasi') &&
+      !r.body.toLowerCase().includes('nik')
   });
 
   sleep(0.5);
