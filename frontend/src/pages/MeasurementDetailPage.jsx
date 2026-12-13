@@ -56,9 +56,22 @@ export function MeasurementDetailPage() {
     loadDetail();
   }, [loadDetail]);
 
+  /**
+   * SCRUM-26 (PBI-19): Mengirim koreksi pengukuran append-only dengan validasi alasan revisi
+   * minimal 5 karakter dan expected_revision_no sebagai optimistic lock.
+   */
   const handleReviseSubmit = async (e) => {
     e.preventDefault();
     if (!data?.measurement) return;
+    const trimmedReason = reviseForm.correction_reason.trim();
+    if (trimmedReason.length < 5) {
+      setFeedback({
+        type: 'danger',
+        text: 'Alasan koreksi wajib diisi minimal 5 karakter (tidak boleh hanya spasi).'
+      });
+      return;
+    }
+
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -68,7 +81,7 @@ export function MeasurementDetailPage() {
           weight_kg: Number(reviseForm.weight_kg),
           length_height_cm: Number(reviseForm.length_height_cm),
           position: reviseForm.position,
-          correction_reason: reviseForm.correction_reason,
+          correction_reason: trimmedReason,
           expected_revision_no: data.measurement.revision_no
         }
       });
@@ -264,6 +277,14 @@ export function MeasurementDetailPage() {
                 <option value="recumbent">Terlentang / PB (&lt; 24 bln)</option>
                 <option value="standing">Berdiri / TB (&ge; 24 bln)</option>
               </select>
+              {((child.age_days_at_session < 731 && reviseForm.position === 'standing') ||
+                (child.age_days_at_session >= 731 && reviseForm.position === 'recumbent')) && (
+                <div className="form-text text-warning-emphasis small">
+                  Koreksi posisi otomatis{' '}
+                  {child.age_days_at_session < 731 ? '+0,7 cm' : '-0,7 cm'} akan diterapkan sesuai
+                  Permenkes No. 2/2020.
+                </div>
+              )}
             </div>
 
             <div className="col-12">
@@ -615,5 +636,4 @@ export function MeasurementDetailPage() {
     </div>
   );
 }
-/ /   P B I - 2 0   ( S C R U M - 2 7 ) :   T o m b o l   b a t a l k a n   d r a f   d i   M e a s u r e m e n t D e t a i l P a g e  
- 
+// PBI-20 (SCRUM-27): Tombol batalkan draf di MeasurementDetailPage
