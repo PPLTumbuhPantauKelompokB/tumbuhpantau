@@ -847,6 +847,11 @@ const reviseSchema = z.object({
   request_token: z.string().trim().min(6).max(64).optional()
 });
 
+/**
+ * SCRUM-26 (PBI-19): Merevisi catatan pengukuran secara append-only tanpa menimpa baris lama
+ * (menandai versi lama voided, membuat revisi baru dengan supersedes_id, validasi optimistic lock,
+ * kalkulasi ulang Z-Score WHO, sinkronisasi follow_ups aktif, serta audit log MEASUREMENT_REVISED).
+ */
 async function handleReviseMeasurement(req, res, next) {
   try {
     const oldMeasurementId = Number(req.params.id);
@@ -867,6 +872,69 @@ async function handleReviseMeasurement(req, res, next) {
     const requestToken = payload.request_token || randomUUID();
 
     const revisedResult = await withTransaction(async (conn) => {
+      if (payload.request_token) {
+        const [tokenRows] = await conn.query(
+          `SELECT
+            m.*,
+            s.organization_id,
+            ga.id AS assessment_id,
+            ga.age_days,
+            ga.adjustment_cm,
+            ga.adjusted_length_height_cm,
+            ga.z_score,
+            ga.category,
+            ga.quality_status,
+            ga.review_status,
+            ga.review_reason
+           FROM measurements m
+           INNER JOIN attendances a ON a.id = m.attendance_id
+           INNER JOIN posyandu_sessions s ON s.id = a.session_id
+           LEFT JOIN growth_assessments ga ON ga.measurement_id = m.id
+           WHERE m.request_token = ?
+           LIMIT 1`,
+          [requestToken]
+        );
+
+        if (tokenRows.length > 0) {
+          const existing = tokenRows[0];
+          await AccessPolicy.assertPosyanduAccess(req.user, existing.organization_id, conn);
+          if (Number(existing.supersedes_id) !== oldMeasurementId) {
+            throw AppError.conflict(
+              'request_token sudah digunakan untuk catatan pengukuran lain.',
+              'REQUEST_TOKEN_MISMATCH'
+            );
+          }
+          return {
+            idempotentReplay: true,
+            voided_measurement_id: oldMeasurementId,
+            measurement: {
+              id: Number(existing.id),
+              attendance_id: Number(existing.attendance_id),
+              revision_no: Number(existing.revision_no),
+              supersedes_id: Number(existing.supersedes_id),
+              status: existing.status,
+              weight_kg: Number(existing.weight_kg),
+              length_height_cm: Number(existing.length_height_cm),
+              position: existing.position,
+              correction_reason: existing.correction_reason,
+              measured_at: existing.measured_at
+            },
+            assessment: {
+              id: Number(existing.assessment_id),
+              age_days: Number(existing.age_days),
+              adjustment_cm: Number(existing.adjustment_cm),
+              adjusted_length_height_cm: Number(existing.adjusted_length_height_cm),
+              z_score: Number(existing.z_score),
+              category: existing.category,
+              quality_status: existing.quality_status,
+              review_status: existing.review_status,
+              review_reason: existing.review_reason,
+              disclaimer: CLINICAL_DISCLAIMER
+            }
+          };
+        }
+      }
+
       const [oldRows] = await conn.query(
         `SELECT
           m.*,
@@ -1006,6 +1074,7 @@ async function handleReviseMeasurement(req, res, next) {
       );
 
       return {
+        idempotentReplay: false,
         voided_measurement_id: oldMeasurementId,
         measurement: {
           id: newMeasurementId,
@@ -1034,7 +1103,13 @@ async function handleReviseMeasurement(req, res, next) {
       };
     });
 
-    return sendSuccess(res, revisedResult, 201);
+    const { idempotentReplay, ...responsePayload } = revisedResult;
+    return sendSuccess(
+      res,
+      responsePayload,
+      idempotentReplay ? 200 : 201,
+      idempotentReplay ? { idempotentReplay: true } : {}
+    );
   } catch (err) {
     next(err);
   }
