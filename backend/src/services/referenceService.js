@@ -3,6 +3,10 @@ import { referenceMetadata } from './growthCalculator.js';
 
 let cachedRefVersionId = null;
 
+/**
+ * SCRUM-28 (PBI-21): Mengambil atau mendaftarkan ID versi referensi standar WHO aktif
+ * pada tabel reference_versions berdasarkan metadata checksum berkas LMS.
+ */
 export async function getActiveReferenceVersionId(executor = pool) {
   if (cachedRefVersionId) {
     return cachedRefVersionId;
@@ -33,6 +37,9 @@ export async function getActiveReferenceVersionId(executor = pool) {
   return cachedRefVersionId;
 }
 
+/**
+ * SCRUM-28 (PBI-21): Mengatur ulang cache reference_version_id di memori proses.
+ */
 export function resetReferenceVersionCache() {
   cachedRefVersionId = null;
 }
