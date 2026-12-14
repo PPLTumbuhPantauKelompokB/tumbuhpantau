@@ -30,11 +30,6 @@ function formatResultLabel(result) {
   }
 }
 
-/**
- * SCRUM-43 (PBI-26): Halaman detail tugas tindak lanjut dan pencatatan progres
- * berkala secara append-only (menyimpan waktu & identitas pencatat, serta
- * transisi status open -> in_progress).
- */
 export function FollowUpDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -69,26 +64,17 @@ export function FollowUpDetailPage() {
 
   const handleAddUpdate = async (e) => {
     e.preventDefault();
-    const trimmedNote = note.trim();
-    if (trimmedNote.length < 5) {
-      setFeedback({ type: 'danger', text: 'Catatan kemajuan minimal 5 karakter.' });
-      return;
-    }
-
-    const wasOpen = detail?.followUp?.status === 'open';
     setSubmitting(true);
     setFeedback(null);
     try {
       await apiRequest(`/follow-ups/${id}/updates`, {
         method: 'POST',
-        body: { result: resultType, note: trimmedNote }
+        body: { result: resultType, note }
       });
       setNote('');
       setFeedback({
         type: 'success',
-        text: wasOpen
-          ? 'Catatan progres berhasil ditambahkan dan status tugas diperbarui menjadi Sedang Berjalan.'
-          : 'Catatan progres baru berhasil ditambahkan pada riwayat tindak lanjut.'
+        text: 'Catatan progres berhasil ditambahkan (status diperbarui menjadi Berjalan).'
       });
       await loadDetail();
     } catch (err) {
@@ -243,17 +229,14 @@ export function FollowUpDetailPage() {
 
         <div className="col-lg-7">
           <div className="tp-card mb-4">
-            <div className="pb-3 mb-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div className="pb-3 mb-3 border-bottom d-flex justify-content-between align-items-center">
               <div>
                 <h3 className="h6 fw-bold mb-1">Lini Masa Progres Lapangan</h3>
                 <div className="small text-secondary">
-                  Riwayat progres bersifat append-only (mencatat waktu &amp; identitas pencatat,
-                  tidak dapat diubah atau dihapus).
+                  Catatan kunjungan rumah dan perkembangan intervensi.
                 </div>
               </div>
-              <div className="d-flex align-items-center gap-2">
-                <span className="tp-badge tp-badge-neutral">{updates.length} catatan</span>
-              </div>
+              <span className="tp-badge tp-badge-neutral">{updates.length} catatan</span>
             </div>
 
             {updates.length === 0 ? (
