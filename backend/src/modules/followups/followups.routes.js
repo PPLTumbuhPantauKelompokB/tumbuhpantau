@@ -396,29 +396,6 @@ const updateProgressSchema = z.object({
   activity_at: z.string().optional()
 });
 
-function normalizeActivityAt(rawValue) {
-  if (!rawValue) {
-    return new Date().toISOString().slice(0, 19).replace('T', ' ');
-  }
-  const str = String(rawValue).trim();
-  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str)) {
-    return str;
-  }
-  const parsed = new Date(str);
-  if (Number.isNaN(parsed.getTime())) {
-    throw AppError.validationError('Format waktu aktivitas (activity_at) tidak valid.', {
-      activity_at: 'Gunakan format YYYY-MM-DD HH:MM:SS atau ISO 8601.'
-    });
-  }
-  return parsed.toISOString().slice(0, 19).replace('T', ' ');
-}
-
-/**
- * SCRUM-43 (PBI-26): Memperbarui progres tugas tindak lanjut secara append-only
- * pada `follow_up_updates` (menyimpan waktu aktivitas & identitas pencatat),
- * otomatis mengubah status `open` menjadi `in_progress`, dan mencatat
- * `FOLLOW_UP_UPDATED` pada `audit_logs`.
- */
 followupsRouter.post(
   '/follow-ups/:id/updates',
   requireAuth,
@@ -460,7 +437,8 @@ followupsRouter.post(
           );
         }
 
-        const activityAt = normalizeActivityAt(payload.activity_at);
+        const activityAt =
+          payload.activity_at || new Date().toISOString().slice(0, 19).replace('T', ' ');
         const [ins] = await conn.query(
           `INSERT INTO follow_up_updates (follow_up_id, actor_id, activity_at, note, result)
            VALUES (?, ?, ?, ?, ?)`,
@@ -489,12 +467,10 @@ followupsRouter.post(
         return {
           update_id: Number(ins.insertId),
           follow_up_id: followUpId,
-          previous_status: fu.status,
           status: 'in_progress',
           result: payload.result,
           note: payload.note,
           actor_id: req.user.id,
-          actor_name: req.user.name,
           activity_at: activityAt
         };
       });
@@ -504,38 +480,6 @@ followupsRouter.post(
       next(err);
     }
   }
-);
-
-function rejectImmutableProgressMutation(_req, _res, next) {
-  next(
-    AppError.forbidden(
-      'Riwayat progres tindak lanjut bersifat append-only dan tidak dapat diubah atau dihapus.'
-    )
-  );
-}
-
-followupsRouter.put(
-  '/follow-ups/:id/updates/:updateId',
-  requireAuth,
-  requireRoles(ROLES.KADER, ROLES.PETUGAS_PUSKESMAS),
-  verifyCsrf,
-  rejectImmutableProgressMutation
-);
-
-followupsRouter.patch(
-  '/follow-ups/:id/updates/:updateId',
-  requireAuth,
-  requireRoles(ROLES.KADER, ROLES.PETUGAS_PUSKESMAS),
-  verifyCsrf,
-  rejectImmutableProgressMutation
-);
-
-followupsRouter.delete(
-  '/follow-ups/:id/updates/:updateId',
-  requireAuth,
-  requireRoles(ROLES.KADER, ROLES.PETUGAS_PUSKESMAS),
-  verifyCsrf,
-  rejectImmutableProgressMutation
 );
 
 const closeSchema = z.object({
