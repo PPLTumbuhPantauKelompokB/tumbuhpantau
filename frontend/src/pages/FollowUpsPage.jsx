@@ -11,19 +11,6 @@ import {
   getAvatarToneClass
 } from '../utils/formatters.js';
 
-function getDefaultDueDate(daysAhead = 7) {
-  const target = new Date();
-  target.setDate(target.getDate() + daysAhead);
-  const year = target.getFullYear();
-  const month = String(target.getMonth() + 1).padStart(2, '0');
-  const day = String(target.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-/**
- * SCRUM-31 (PBI-25): Halaman daftar & penambahan tugas tindak lanjut balita
- * (kategori intervensi, tanggal jatuh tempo due_date, penanggung jawab, dan status tugas).
- */
 export function FollowUpsPage() {
   const { user } = useAuth();
   const isKader = user?.role === 'kader';
@@ -44,7 +31,7 @@ export function FollowUpsPage() {
     intervention_category: isKader ? 'Kunjungan Rumah' : 'Konseling Gizi',
     description: '',
     assigned_to: '',
-    due_date: getDefaultDueDate(7)
+    due_date: '2026-11-28'
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -82,12 +69,6 @@ export function FollowUpsPage() {
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    const trimmedDescription = formState.description.trim();
-    if (trimmedDescription.length < 5) {
-      setFeedback({ type: 'danger', text: 'Rencana intervensi minimal 5 karakter.' });
-      return;
-    }
-
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -96,7 +77,7 @@ export function FollowUpsPage() {
         body: {
           child_id: Number(formState.child_id),
           intervention_category: formState.intervention_category,
-          description: trimmedDescription,
+          description: formState.description,
           assigned_to: Number(formState.assigned_to),
           due_date: formState.due_date
         }
@@ -122,12 +103,7 @@ export function FollowUpsPage() {
 
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <div className="d-flex align-items-center gap-2 mb-1">
-            <h2 className="h5 fw-bold text-dark mb-0">Tugas Tindak Lanjut</h2>
-            {!loading && (
-              <span className="tp-badge tp-badge-neutral">{tasks.length} tugas</span>
-            )}
-          </div>
+          <h2 className="h5 fw-bold text-dark mb-1">Tugas Tindak Lanjut</h2>
           <p className="small text-secondary mb-0">
             Pantau kunjungan rumah, pemberian PMT, konseling gizi, dan rujukan Puskesmas.
           </p>
