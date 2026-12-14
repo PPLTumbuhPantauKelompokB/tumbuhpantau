@@ -65,6 +65,13 @@ function normalizeFollowUpTypeInput(rawType, rawCategory) {
   });
 }
 
+const ALLOWED_FOLLOWUP_STATUS_FILTERS = new Set(['all', 'open', 'in_progress', 'closed']);
+
+/**
+ * SCRUM-31 (PBI-25): Daftar tugas tindak lanjut balita sesuai cakupan wilayah
+ * Posyandu/Puskesmas pengguna dengan dukungan filter status (open, in_progress, closed),
+ * kategori intervensi, tanggal jatuh tempo (due_date), dan penanggung jawab.
+ */
 followupsRouter.get(
   '/follow-ups',
   requireAuth,
@@ -77,7 +84,12 @@ followupsRouter.get(
         return sendSuccess(res, []);
       }
 
-      const statusFilter = req.query.status || 'all';
+      const statusFilter = String(req.query.status || 'all').trim();
+      if (!ALLOWED_FOLLOWUP_STATUS_FILTERS.has(statusFilter)) {
+        throw AppError.validationError('Filter status tindak lanjut tidak valid.', {
+          status: 'Pilih salah satu status: all, open, in_progress, atau closed.'
+        });
+      }
       const requestedOrgId = req.query.organization_id ? Number(req.query.organization_id) : null;
       if (requestedOrgId && !allowedPosyanduIds.includes(requestedOrgId)) {
         throw AppError.forbidden('Posyandu di luar cakupan wilayah Anda.');
@@ -299,6 +311,12 @@ const createFollowUpSchema = z.object({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal tenggat harus berformat YYYY-MM-DD.')
 });
 
+/**
+ * SCRUM-31 (PBI-25): Menambahkan tugas tindak lanjut baru pada tabel `follow_ups`
+ * dengan kategori intervensi (Konseling Gizi, Pemberian PMT, Rujukan Puskesmas,
+ * Kunjungan Rumah), batas waktu (`due_date`), penanggung jawab aktif (`assigned_to`),
+ * status awal `open`, serta pencatatan `FOLLOW_UP_CREATED` pada `audit_logs`.
+ */
 followupsRouter.post(
   '/follow-ups',
   requireAuth,
@@ -335,6 +353,14 @@ followupsRouter.post(
 
       const child = childRows[0];
       await AccessPolicy.assertPosyanduAccess(user, child.organization_id);
+
+      const [assigneeRows] = await pool.query(
+        'SELECT id FROM users WHERE id = ? AND is_active = 1 LIMIT 1',
+        [payload.assigned_to]
+      );
+      if (assigneeRows.length === 0) {
+        throw AppError.notFound('Penanggung jawab tindak lanjut tidak ditemukan atau tidak aktif.');
+      }
 
       const storedDesc =
         payload.intervention_category && !payload.description.startsWith('[Kategori:')
